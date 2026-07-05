@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神話の深淵 — MYTHIC ABYSS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>神話の深淵 <span class="subtitle">MYTHIC ABYSS</span></h1>
+    <div id="floor-label"></div>
+    <button id="btn-help" title="操作方法">?</button>
+  </header>
+
+  <div id="main">
+    <div id="map-wrap">
+      <canvas id="map"></canvas>
+    </div>
+
+    <aside id="side">
+      <div class="panel">
+        <div class="hp-row">
+          <span class="label">HP</span>
+          <span id="hp-text">-</span>
+        </div>
+        <div class="hp-bar-bg"><div id="hp-bar"></div></div>
+        <table class="stats">
+          <tr><td>レベル</td><td id="stat-level">-</td></tr>
+          <tr><td>経験値</td><td id="stat-xp">-</td></tr>
+          <tr><td>攻撃</td><td id="stat-atk">-</td></tr>
+          <tr><td>防御</td><td id="stat-def">-</td></tr>
+          <tr><td>武器</td><td id="stat-weapon">-</td></tr>
+          <tr><td>防具</td><td id="stat-armor">-</td></tr>
+          <tr><td>加護</td><td id="stat-blessing">-</td></tr>
+          <tr><td>討伐数</td><td id="stat-kills">-</td></tr>
+        </table>
+        <div id="stat-ankh">☥ アンク(死を一度免れる)</div>
+        <div id="boss-status"></div>
+      </div>
+
+      <div class="panel legend">
+        <div><span class="g">@</span> あなた <span class="g">></span> 階段 <span class="g">!</span> 薬</div>
+        <div><span class="g">?</span> 巻物 <span class="g">/</span> 武器 <span class="g">[</span> 防具 <span class="g">*</span> 宝</div>
+        <div class="hint">英小文字=敵 / 英大文字=強敵・ボス</div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="log"></div>
+
+  <div id="touch-controls">
+    <div class="dpad">
+      <button data-act="move,-1,-1">↖</button>
+      <button data-act="move,0,-1">↑</button>
+      <button data-act="move,1,-1">↗</button>
+      <button data-act="move,-1,0">←</button>
+      <button data-act="wait">・</button>
+      <button data-act="move,1,0">→</button>
+      <button data-act="move,-1,1">↙</button>
+      <button data-act="move,0,1">↓</button>
+      <button data-act="move,1,1">↘</button>
+    </div>
+    <div class="action-btns">
+      <button data-act="stairs">▼ 降りる</button>
+      <button data-act="inventory">🎒 持ち物</button>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <!-- タイトル -->
+    <div id="title-screen" class="screen">
+      <h2 class="title-big">神話の深淵</h2>
+      <div class="title-sub">— MYTHIC ABYSS —</div>
+      <p class="intro">
+        世界のあらゆる神話の冥界が重なり合う「深淵」。<br>
+        ギリシャの冥府から北欧のヘルヘイム、黄泉の国、そしてミクトランへ——<br>
+        八つの神話を巡り、最深部に眠る原初の怪物テュポーンを討て。
+      </p>
+      <div id="best-record"></div>
+      <button id="btn-start" class="big-btn">深淵へ挑む</button>
+    </div>
+
+    <!-- 加護選択 -->
+    <div id="blessing-screen" class="screen">
+      <h2>神々の加護を選べ</h2>
+      <p class="intro">旅立ちの前に、一柱の神があなたを見守る。</p>
+      <div id="blessing-list"></div>
+    </div>
+
+    <!-- インベントリ -->
+    <div id="inventory-screen" class="screen">
+      <h2>持ち物</h2>
+      <div id="inv-list"></div>
+      <button id="btn-inv-close" class="big-btn">閉じる (i / Esc)</button>
+    </div>
+
+    <!-- ゲームオーバー -->
+    <div id="death-screen" class="screen">
+      <h2 class="death-title">汝、深淵に還る</h2>
+      <p id="death-cause"></p>
+      <p id="death-stats" class="stats-line"></p>
+      <p class="intro">だが英雄の魂は不滅。何度でも蘇り、挑むがいい。</p>
+      <button id="btn-retry-death" class="big-btn">タイトルへ</button>
+    </div>
+
+    <!-- 勝利 -->
+    <div id="win-screen" class="screen">
+      <h2 class="win-title">神話を超えし者</h2>
+      <p class="intro">
+        テュポーンは崩れ落ち、原初の混沌は静まった。<br>
+        八つの冥界を踏破したあなたの名は、<br>
+        あらゆる神話の末尾に新たな一節として刻まれる。
+      </p>
+      <p id="win-stats" class="stats-line"></p>
+      <button id="btn-retry-win" class="big-btn">タイトルへ</button>
+    </div>
+
+    <!-- ヘルプ -->
+    <div id="help-screen" class="screen">
+      <h2>操作方法</h2>
+      <table class="help-table">
+        <tr><td>移動</td><td>矢印キー / WASD / hjkl(+yubnで斜め)</td></tr>
+        <tr><td>攻撃</td><td>敵の方向へ移動</td></tr>
+        <tr><td>拾う</td><td>アイテムの上を通ると自動で拾う</td></tr>
+        <tr><td>階段を降りる</td><td>> または Enter(階段の上で)</td></tr>
+        <tr><td>その場で待つ</td><td>. または スペース</td></tr>
+        <tr><td>持ち物</td><td>i</td></tr>
+      </table>
+      <p class="intro">各階の「主(ボス)」を倒すと階段の封印が解ける。<br>スマホでは画面下のボタンで操作できる。</p>
+      <button id="btn-help-close" class="big-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/dungeon.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
